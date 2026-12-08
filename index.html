@@ -355,7 +355,7 @@ ro:{locale:"ro-RO",schoolDefault:"Inventar școală",appTitle:"Rezervări echipa
   noEqT:"Încă nu există echipamente în inventar",noEqAdmin:"Adaugă laptopurile, iPad-urile și restul echipamentelor din tabul Inventar.",noEqUser:"Administratorul încă nu a adăugat echipamentele. Revino puțin mai târziu.",openInv:"Deschide inventarul",
   close:"Închide",freeLabel:q=>"libere din "+q,bookedAlready:"Rezervat deja",you:"Tu",aTeacher:"Un profesor",pcs:n=>n+" buc",cls:c=>" · clasa "+c,
   pastHour:"Această oră a trecut.",noneFree:"Nu mai sunt unități libere la această oră. Încearcă altă oră sau alt echipament.",
-  newBooking:"Rezervare nouă",qtyL:"Cantitate",intervalL:"Interval",classL:"Clasa",noteL:"Notă (opțional)",classPh:"ex. 7B",notePh:"ex. test online, sala 12",
+  newBooking:"Rezervare nouă",qtyL:"Cantitate",intervalL:"Interval",classL:"Clasa",noteL:"Scop / notă",classReq:"Completează clasa.",noteReq:"Completează scopul / nota (ex. pentru ce folosești echipamentul).",classPh:"ex. 7B",notePh:"ex. test online, sala 12",
   onlyP:p=>"Doar ora "+p,untilP:q=>"Până la ora "+q+" (inclusiv)",maxHint:m=>"Maxim "+m+" disponibile pe tot intervalul ales.",
   bookBtn:(n,e)=>"Rezervă "+(n>0?n+" × ":"")+e,checking:"Se verifică…",saving:"Se salvează…",minOne:"Alege cel puțin o bucată.",
   onlyX:m=>"Sunt doar "+m+" libere pe intervalul ales. Micșorează cantitatea sau intervalul.",raceLost:"Între timp altcineva a rezervat aceleași bucăți. Verifică din nou disponibilitatea.",
@@ -409,7 +409,7 @@ en:{locale:"en-GB",schoolDefault:"School equipment",appTitle:"Equipment booking"
   noEqT:"No equipment in the inventory yet",noEqAdmin:"Add the laptops, iPads and other equipment in the Inventory tab.",noEqUser:"The administrator hasn't added any equipment yet. Please check back later.",openInv:"Open the inventory",
   close:"Close",freeLabel:q=>"free of "+q,bookedAlready:"Already booked",you:"You",aTeacher:"A teacher",pcs:n=>n+" pcs",cls:c=>" · class "+c,
   pastHour:"This lesson is over.",noneFree:"Nothing is free in this lesson. Try another lesson or another item.",
-  newBooking:"New booking",qtyL:"Quantity",intervalL:"Time",classL:"Class",noteL:"Note (optional)",classPh:"e.g. 7B",notePh:"e.g. online test, room 12",
+  newBooking:"New booking",qtyL:"Quantity",intervalL:"Time",classL:"Class",noteL:"Purpose / note",classReq:"Enter the class.",noteReq:"Enter the purpose / a note (e.g. what you need the equipment for).",classPh:"e.g. 7B",notePh:"e.g. online test, room 12",
   onlyP:p=>"Lesson "+p+" only",untilP:q=>"Until lesson "+q+" (inclusive)",maxHint:m=>"Up to "+m+" available for the whole time chosen.",
   bookBtn:(n,e)=>"Book "+(n>0?n+" × ":"")+e,checking:"Checking…",saving:"Saving…",minOne:"Choose at least one item.",
   onlyX:m=>"Only "+m+" are free for the time chosen. Reduce the quantity or the time.",raceLost:"Someone else booked the same items just now. Check availability again.",
@@ -463,7 +463,7 @@ de:{locale:"de-DE",schoolDefault:"Schulausstattung",appTitle:"Reservierung von S
   noEqT:"Noch keine Geräte im Inventar",noEqAdmin:"Fügen Sie Laptops, iPads und weitere Geräte im Reiter Inventar hinzu.",noEqUser:"Die Administration hat noch keine Geräte eingetragen. Bitte schauen Sie später wieder vorbei.",openInv:"Inventar öffnen",
   close:"Schließen",freeLabel:q=>"frei von "+q,bookedAlready:"Bereits reserviert",you:"Sie",aTeacher:"Eine Lehrkraft",pcs:n=>n+" Stk.",cls:c=>" · Klasse "+c,
   pastHour:"Diese Stunde ist vorbei.",noneFree:"In dieser Stunde ist nichts mehr frei. Wählen Sie eine andere Stunde oder ein anderes Gerät.",
-  newBooking:"Neue Reservierung",qtyL:"Anzahl",intervalL:"Zeitraum",classL:"Klasse",noteL:"Notiz (optional)",classPh:"z. B. 7b",notePh:"z. B. Online-Test, Raum 12",
+  newBooking:"Neue Reservierung",qtyL:"Anzahl",intervalL:"Zeitraum",classL:"Klasse",noteL:"Zweck / Notiz",classReq:"Bitte geben Sie die Klasse an.",noteReq:"Bitte geben Sie den Zweck / eine Notiz an (z. B. wofür Sie die Geräte brauchen).",classPh:"z. B. 7b",notePh:"z. B. Online-Test, Raum 12",
   onlyP:p=>"Nur "+p+". Stunde",untilP:q=>"Bis einschließlich "+q+". Stunde",maxHint:m=>"Höchstens "+m+" im gesamten Zeitraum verfügbar.",
   bookBtn:(n,e)=>(n>0?n+" × ":"")+e+" reservieren",checking:"Wird geprüft…",saving:"Wird gespeichert…",minOne:"Wählen Sie mindestens ein Gerät.",
   onlyX:m=>"Im gewählten Zeitraum sind nur "+m+" frei. Verringern Sie die Anzahl oder den Zeitraum.",raceLost:"Jemand anderes hat soeben dieselben Geräte reserviert. Bitte prüfen Sie die Verfügbarkeit erneut.",
@@ -811,8 +811,8 @@ function bookForm(eq,date,p){
   const to=h("select",{id:"bk-to"});
   for(let q=p;q<=NP;q++){if(maxFree(S.week,eq,date,p,q)<1)break;to.append(h("option",{value:q},q===p?t("onlyP",p):t("untilP",q)))}
   const qty=h("input",{id:"bk-qty",type:"number",min:1,value:1,inputMode:"numeric"});
-  const cls=h("input",{id:"bk-cls",type:"text",placeholder:t("classPh"),maxLength:20});
-  const note=h("input",{id:"bk-note",type:"text",placeholder:t("notePh"),maxLength:120});
+  const cls=h("input",{id:"bk-cls",type:"text",placeholder:t("classPh"),maxLength:20,required:true,"aria-required":"true"});
+  const note=h("input",{id:"bk-note",type:"text",placeholder:t("notePh"),maxLength:120,required:true,"aria-required":"true"});
   const hint=h("div",{class:"hint num"});
   const submit=h("button",{class:"btn primary",type:"submit"});
   function upd(){const mx=maxFree(S.week,eq,date,p,+to.value);qty.max=mx;hint.textContent=t("maxHint",mx);submit.textContent=t("bookBtn",+qty.value||0,eq.name)}
@@ -821,6 +821,8 @@ function bookForm(eq,date,p){
   return h("form",{class:"grid",on:{submit:async e=>{e.preventDefault();err.hidden=true;
     const n=Math.floor(+qty.value),end=+to.value;
     if(!(n>=1))return fail(t("minOne"));
+    if(!cls.value.trim()){cls.focus();return fail(t("classReq"))}
+    if(!note.value.trim()){note.focus();return fail(t("noteReq"))}
     submit.disabled=true;submit.textContent=t("checking");S.busy=true;
     try{
       await loadWeek();
@@ -830,7 +832,8 @@ function bookForm(eq,date,p){
       const base={Title:eq.name+" · "+date+" · "+p+(end>p?"–"+end:""),
         EchipamentId:eq.id,Data:date,OraStart:p,OraSfarsit:end,Cantitate:n,Clasa:cls.value.trim(),Nota:note.value.trim()};
       // Limba și Rezumat (în limba interfeței) sunt folosite de Power Automate pentru emailul de confirmare.
-      const rez=n+" × "+eq.name+" · "+longDay(date)+" "+date.slice(0,4)+" · "+pr({from:p,to:end})+(base.Clasa?t("cls",base.Clasa):"")+(base.Nota?" · "+base.Nota:"");
+      let rez=n+" × "+eq.name+" · "+longDay(date)+" "+date.slice(0,4)+" · "+pr({from:p,to:end})+(base.Clasa?t("cls",base.Clasa):"")+(base.Nota?" · "+base.Nota:"");
+      if(rez.length>255)rez=rez.slice(0,254)+"…";// limita coloanei „Single line of text”
       let created;
       try{created=await g(items(S.bkList),{method:"POST",body:{fields:Object.assign({Limba:LANG,Rezumat:rez},base)}})}
       catch(x){if(x.status!==400)throw x;created=await g(items(S.bkList),{method:"POST",body:{fields:base}})}// coloanele noi lipsesc încă
