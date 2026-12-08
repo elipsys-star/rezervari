@@ -614,10 +614,10 @@ async function createLists(){
     columns:[{name:"Cantitate",number:{}},{name:"Nota",text:{}},{name:"Icon",text:{}}]}},SETUP_SCOPES);S.eqList=r.id}
   if(!S.bkList){const r=await g(base,{method:"POST",body:{displayName:LIST_BK,list:{template:"genericList"},
     columns:[{name:"EchipamentId",text:{},indexed:true},{name:"Data",text:{},indexed:true},{name:"OraStart",number:{}},{name:"OraSfarsit",number:{}},
-      {name:"Cantitate",number:{}},{name:"Clasa",text:{}},{name:"Nota",text:{}},{name:"Anulat",text:{}},{name:"AnulatDe",text:{}}]}},SETUP_SCOPES);S.bkList=r.id}}
+      {name:"Cantitate",number:{}},{name:"Clasa",text:{}},{name:"Nota",text:{}},{name:"Anulat",text:{}},{name:"AnulatDe",text:{}},{name:"Limba",text:{}},{name:"Rezumat",text:{}}]}},SETUP_SCOPES);S.bkList=r.id}}
 // Coloane apărute ulterior (anulări, iconițe): le adaugă adminul în listele create mai demult.
 async function ensureColumns(){
-  for(const[list,names]of[[S.bkList,["Anulat","AnulatDe"]],[S.eqList,["Icon"]]]){
+  for(const[list,names]of[[S.bkList,["Anulat","AnulatDe","Limba","Rezumat"]],[S.eqList,["Icon"]]]){
     const base="/sites/"+S.siteId+"/lists/"+list+"/columns";
     const have=new Set((await gAll(base+"?$select=name")).map(c=>c.name));
     for(const name of names)if(!have.has(name))await g(base,{method:"POST",body:{name,text:{}}},SETUP_SCOPES);}}
@@ -827,8 +827,13 @@ function bookForm(eq,date,p){
       const mx=maxFree(S.week,eq,date,p,end);
       if(n>mx){renderCal();return fail(t("onlyX",mx))}
       submit.textContent=t("saving");
-      const created=await g(items(S.bkList),{method:"POST",body:{fields:{Title:eq.name+" · "+date+" · "+p+(end>p?"–"+end:""),
-        EchipamentId:eq.id,Data:date,OraStart:p,OraSfarsit:end,Cantitate:n,Clasa:cls.value.trim(),Nota:note.value.trim()}}});
+      const base={Title:eq.name+" · "+date+" · "+p+(end>p?"–"+end:""),
+        EchipamentId:eq.id,Data:date,OraStart:p,OraSfarsit:end,Cantitate:n,Clasa:cls.value.trim(),Nota:note.value.trim()};
+      // Limba și Rezumat (în limba interfeței) sunt folosite de Power Automate pentru emailul de confirmare.
+      const rez=n+" × "+eq.name+" · "+longDay(date)+" "+date.slice(0,4)+" · "+pr({from:p,to:end})+(base.Clasa?t("cls",base.Clasa):"")+(base.Nota?" · "+base.Nota:"");
+      let created;
+      try{created=await g(items(S.bkList),{method:"POST",body:{fields:Object.assign({Limba:LANG,Rezumat:rez},base)}})}
+      catch(x){if(x.status!==400)throw x;created=await g(items(S.bkList),{method:"POST",body:{fields:base}})}// coloanele noi lipsesc încă
       // Rezervări simultane: cea creată ultima (id mai mare) cedează.
       await loadWeek();
       const myId=+created.id;const earlier=b=>+b.id<myId;
